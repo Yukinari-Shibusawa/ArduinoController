@@ -16,10 +16,10 @@ GPIOのデジタル出力、PWM、サーボ角度出力を提供します。ポ�
 - CMake/CTestによる疑似端末テスト（実機には接続しません）
 
 このライブラリはベルトやポンプを直接駆動せず、XYZ軸も制御しません。
-[MarlinController](../Marlin/MarlinController/README.md)など別の機器ライブラリと組み合わせる場合は、
+[MarlinController](https://github.com/Yukinari-Shibusawa/MarlinController)など別の機器ライブラリと組み合わせる場合は、
 上位アプリケーションが動作開始・完了待ち・キャンセルの順序を管理します。
 同期XYZ動作の間Arduino出力を保持する薄い補助ライブラリは
-[MachineCoordinator](../MachineCoordinator/README.md)にあります。
+[MachineCoordinator](https://github.com/Yukinari-Shibusawa/MachineCoordinator)にあります。
 
 ## ビルドとテスト
 
@@ -169,3 +169,15 @@ target_link_libraries(my_app PRIVATE ArduinoController::arduino_controller)
 
 通信/テスト用の低レベル`SerialConnection`も提供しますが、GPIO出力には`GpioController`を
 使用してください。実機のポート、配線、出力論理、安全状態は装置ごとに確認してください。
+
+## ライセンスと免責事項
+
+[MIT License](LICENSE)で公開しています。コピー、改変、再配布、商用利用は自由です。
+
+本ソフトウェアは現状有姿（AS IS）で提供され、動作・安全性・特定目的への適合性を含め、
+いかなる保証もありません。利用は**すべて利用者自身の責任**で行ってください。
+作者は、本ソフトウェアの利用または利用不能によって生じたいかなる損害（機器の破損、
+けが、火災、データの損失、第三者への損害などを含む）についても責任を負いません。
+
+モーターやポンプなどの実機を動かす場合は、可動範囲、配線、電源、非常停止を利用者自身で確認し、
+人や物に危害が及ばない環境で、低速・小さな動作から試してください。
