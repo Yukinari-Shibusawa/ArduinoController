@@ -1,35 +1,38 @@
 # ArduinoController
 
-## 概要
+**English** | [日本語](README.ja.md)
 
-Arduino Unoの設定済みGPIOをUSBシリアル経由で制御する独立したC++17ライブラリです。
-GPIOのデジタル出力、PWM、サーボ角度出力を提供します。ポンプやベルトなど装置固有の動作は
-ライブラリに含めず、出力ピンを通じて外部ドライバへ信号を出します。
+## Overview
 
-## 現在の範囲
+A standalone C++17 library that controls configured GPIO pins on an Arduino Uno over USB serial.
+It provides digital, PWM and servo-angle outputs. The library contains no device-specific behavior for pumps, belts and
+so on. It sends signals to external drivers through the output pins.
 
-- Linux USBシリアルポートの接続・切断
-- 名前付き出力の設定、値の範囲検証、全出力の安全停止
-- 2秒（設定可能）の通信監視と、通信断時のArduino側LOW出力
-- Arduino Uno用ファームウェアスケッチ
-- 1行シリアル通信のタイムアウトと応答検証
-- CMake/CTestによる疑似端末テスト（実機には接続しません）
+## Current scope
 
-このライブラリはベルトやポンプを直接駆動せず、XYZ軸も制御しません。
-[MarlinController](https://github.com/Yukinari-Shibusawa/MarlinController)など別の機器ライブラリと組み合わせる場合は、
-上位アプリケーションが動作開始・完了待ち・キャンセルの順序を管理します。
-同期XYZ動作の間Arduino出力を保持する薄い補助ライブラリは
-[MachineCoordinator](https://github.com/Yukinari-Shibusawa/MachineCoordinator)にあります。
+- Connecting to and disconnecting from a Linux USB serial port
+- Named outputs, value range validation and safe stop of all outputs
+- Communication watchdog of 2 seconds (configurable), with the Arduino setting outputs LOW when communication is lost
+- Firmware sketch for the Arduino Uno
+- Timeouts and response validation for line-based serial communication
+- Pseudo-terminal tests with CMake/CTest (they do not connect to real hardware)
 
-## ビルドとテスト
+This library does not drive belts or pumps directly, and does not control XYZ axes.
+When you combine it with another device library such as
+[MarlinController](https://github.com/Yukinari-Shibusawa/MarlinController), the higher-level application manages the order
+of starting, waiting for completion and cancelling.
+[MachineCoordinator](https://github.com/Yukinari-Shibusawa/MachineCoordinator) is a thin helper library that holds Arduino
+outputs during a synchronous XYZ move.
+
+## Build and test
 
 ```sh
 make build
 make test
 ```
 
-Arduino Uno用ファームウェアもビルドする場合は、Arduino CLIと`arduino:avr`コアを
-インストールし、スケッチが使うServoライブラリを追加したうえで次を実行します。
+To build the Arduino Uno firmware too, install the Arduino CLI and the `arduino:avr` core, add the Servo library used by
+the sketch, and run:
 
 ```sh
 arduino-cli core install arduino:avr
@@ -37,18 +40,18 @@ arduino-cli lib install Servo
 make firmware
 ```
 
-`ARDUINO_CLI`と`ARDUINO_FQBN`を指定すると、CLIの場所と対象ボードを変更できます。
-通常の`make test`はPC側C++ライブラリの疑似端末テストで、ファームウェアのビルドや
-Arduino実機への書き込みは含みません。
+Set `ARDUINO_CLI` and `ARDUINO_FQBN` to change the CLI location and the target board.
+The normal `make test` runs pseudo-terminal tests of the PC-side C++ library. It does not build the firmware or write to
+a real Arduino.
 
-### Arduino Unoへ書き込む
+### Uploading to an Arduino Uno
 
-Arduino Unoをデータ通信対応USBケーブルでPCへ接続し、シリアルポートを確認します。
-Linuxでは`arduino-cli board list`で候補を確認できます（例: `/dev/ttyACM0`または
-`/dev/ttyUSB0`）。ポート名は環境によって異なります。
+Connect the Arduino Uno to the PC with a USB cable that supports data, and check the serial port.
+On Linux, `arduino-cli board list` shows the candidates (for example `/dev/ttyACM0` or `/dev/ttyUSB0`). The port name
+depends on your environment.
 
-Uno R4 Minimaでは、Uno R3用の`arduino:avr:uno`ではなく、Renesas用ボードコアを
-インストールしてR4用のFQBNを指定します。
+For the Uno R4 Minima, install the Renesas board core and specify the R4 FQBN, not `arduino:avr:uno`, which is for the
+Uno R3.
 
 ```sh
 arduino-cli core update-index
@@ -58,28 +61,26 @@ arduino-cli board list
 make upload ARDUINO_PORT=/dev/ttyACM0 ARDUINO_FQBN=arduino:renesas_uno:minima
 ```
 
-Arduino CLIを`~/.local/bin`へインストールした環境では、Makeへ実行ファイルの場所を渡します。
+If the Arduino CLI is installed in `~/.local/bin`, pass its location to Make.
 
 ```sh
 ARDUINO_CLI="$HOME/.local/bin/arduino-cli" make upload \
   ARDUINO_PORT=/dev/ttyACM0 ARDUINO_FQBN=arduino:renesas_uno:minima
 ```
 
-`make upload`は`arduino-cli compile --upload`を実行して、Arduino Uno向けスケッチを
-コンパイル後、指定ポートのボードへ書き込みます。`Invalid FQBN: board ... not found`
-と表示された場合、指定FQBNに対応するボードコアが未インストールの可能性があります。
-対象コアをインストールし、`board listall`または`board list`で表示されたFQBNを指定して
-ください。UNO R4 MinimaのFQBNは`arduino:renesas_uno:minima`です。別のボードを使う場合は
-その機種に合うFQBNを指定します。書き込み前に対象ポートとボードを確認し、
-シリアルモニターなど他のソフトが同じポートを使用していないことを確かめてください。
-これはArduino本体へのファームウェア書き込みです。外部ドライバーやポンプの配線を
-確認するまでは、負荷を接続せずに行ってください。
+`make upload` runs `arduino-cli compile --upload`, which compiles the Arduino Uno sketch and writes it to the board on the
+specified port. If you see `Invalid FQBN: board ... not found`, the board core for that FQBN may not be installed.
+Install the core, then specify the FQBN shown by `board listall` or `board list`. The FQBN of the UNO R4 Minima is
+`arduino:renesas_uno:minima`. For another board, specify the FQBN for that model. Before uploading, check the target port
+and board, and make sure no other software, such as a serial monitor, is using the same port.
+This writes firmware to the Arduino itself. Do it with no load connected until you have checked the wiring of the
+external driver and pump.
 
-## 設定
+## Configuration
 
-[`arduino-controller.conf.example`](arduino-controller.conf.example)をコピーし、Arduinoのシリアル
-ポートと許可する出力を設定します。
-`OUTPUT`の各ピン/モードは、スケッチ内の`kFirmwareAllowlist`にも同じ組み合わせを登録してください。
+Copy [`arduino-controller.conf.example`](arduino-controller.conf.example), then set the Arduino serial port and the
+allowed outputs.
+Register the same pin/mode combination for each `OUTPUT` in `kFirmwareAllowlist` in the sketch as well.
 
 ```text
 PORT /dev/ttyACM0
@@ -90,9 +91,9 @@ WATCHDOG_MS 2000
 OUTPUT pump_driver DIGITAL 8
 ```
 
-出力名はアプリケーションから指定する論理名です。同じピンの重複設定やUnoで使えないモード/
-ピンの組み合わせは拒否します。D0/D1はUSBシリアルと競合するため出力に使えません。
-アナログピンは数字14～19（A0～A5）で指定できます。
+The output name is a logical name used by the application. Duplicate pins, and mode/pin combinations that the Uno does
+not support, are rejected. D0/D1 cannot be used as outputs because they conflict with USB serial.
+Specify analog pins by number, 14 to 19 (A0 to A5).
 
 ## C++ API
 
@@ -113,71 +114,71 @@ controller.stopAll(); // all configured outputs LOW
 controller.disconnect();
 ```
 
-`SERVO`出力の値は0～180度です。PWMはUnoのD3/D5/D6/D9/D10/D11のみ対応します。
-UnoのServoライブラリはタイマーを共有するため、サーボ使用時はPWM D9/D10との併用を拒否します。
+`SERVO` outputs take values from 0 to 180 degrees. PWM is supported only on D3/D5/D6/D9/D10/D11 of the Uno.
+The Uno's Servo library shares a timer, so using PWM on D9/D10 together with a servo is rejected.
 
-## Arduinoファームウェア
+## Arduino firmware
 
-Arduino IDEまたはArduino CLIで[`firmware/ArduinoController/ArduinoController.ino`](firmware/ArduinoController/ArduinoController.ino)
-をArduino Unoへ書き込みます。スケッチとホストライブラリのプロトコルを一致させてください。
-USBシリアルを開くとUnoがリセットすることがあるため、接続処理はファームウェアの応答を確認します。
+Upload [`firmware/ArduinoController/ArduinoController.ino`](firmware/ArduinoController/ArduinoController.ino) to the
+Arduino Uno with the Arduino IDE or the Arduino CLI. The sketch and the host library must use the same protocol.
+Opening USB serial can reset the Uno, so the connection process checks for a response from the firmware.
 
-スケッチ内の`kFirmwareAllowlist`にも、使用するピンとモードを登録してください。
-設定ファイルとスケッチ双方で許可された組み合わせだけを操作できます。ファームウェアは起動時に
-その許可ピンをLOWへ初期化し、ホストが接続して許可したピンだけを操作します。
-スケッチの初期許可リストはD8/DIGITAL、D3/PWM、D10/SERVOです。配線と設定に合わせて編集し、
-対応する`OUTPUT`行と一致させてください。
-PCからのハートビートが`WATCHDOG_MS`の間届かない場合、許可済みの全出力をLOWに戻し、
-新しい接続の初期化が行われるまで出力命令を拒否します。`stopAll()`も即時LOWを要求し、
-Arduinoの応答を確認します。通信が切れた際のLOW動作はファームウェアで行われます。
+Register the pins and modes you use in `kFirmwareAllowlist` in the sketch as well.
+Only combinations allowed in both the configuration file and the sketch can be operated. At startup the firmware
+initializes its allowed pins to LOW, and it operates only the pins that the host has allowed after connecting.
+The sketch's initial allowlist is D8/DIGITAL, D3/PWM and D10/SERVO. Edit it to suit your wiring and configuration, and
+match it with the corresponding `OUTPUT` lines.
+If no heartbeat arrives from the PC for `WATCHDOG_MS`, the firmware returns all allowed outputs to LOW and rejects output
+commands until a new connection is initialized. `stopAll()` also requests an immediate LOW and checks the Arduino's
+response. The firmware itself sets the outputs LOW when communication is lost.
 
-通信命令は`HELLO`/`READY`、`WD`、`ALLOW`、`SET`、`STOP`、`HB`とし、各操作は
-`OK ...`または`ERR ...`の1行応答を確認します。Arduinoを開くとリセットする場合に備え、
-ホストは最大8秒間`READY`を再試行します。
+The protocol commands are `HELLO`/`READY`, `WD`, `ALLOW`, `SET`, `STOP` and `HB`. Each operation checks for a one-line
+`OK ...` or `ERR ...` response. Because opening the port can reset the Arduino, the host retries `READY` for up to
+8 seconds.
 
-## 外部機器の安全
+## Safety of external devices
 
-Arduino GPIOは信号出力用です。ポンプ、モーター、ソレノイド、リレーコイル等をGPIOから直接
-駆動しないでください。電圧・電流・誘導負荷に適合したドライバ、保護部品、電源を使用し、
-Arduinoと外部電源のGND要件も回路設計で確認してください。外付けLEDには適切な電流制限抵抗を
-直列に接続します。LOWが負荷停止を意味するかはドライバ回路によるため、実機の安全状態を
-確認してください。
+Arduino GPIO pins are for signals. Do not drive pumps, motors, solenoids, relay coils and similar loads directly from
+GPIO. Use a driver, protection components and power supply suited to the voltage, current and inductive load, and check
+the GND requirements between the Arduino and the external supply in your circuit design. Connect a suitable
+current-limiting resistor in series with an external LED. Whether LOW means that the load stops depends on the driver
+circuit, so check the safe state on the real hardware.
 
-## 複数機器との連携
+## Working with multiple devices
 
-ArduinoControllerはArduino GPIOだけを担当します。ベルト、XYZ軸、センサー等の処理を並行開始、
-完了待ち、または割り込みする機能は含みません。これらは各機器ライブラリを組み合わせる
-上位アプリケーションの責務です。MarlinControllerの現行移動APIは同期式で、移動中の安全な
-ソフトウェア割り込みを保証しません。非常停止には機器側の独立した安全回路を用意してください。
+ArduinoController handles only Arduino GPIO. It has no features for starting belts, XYZ axes, sensors and so on in
+parallel, waiting for them or interrupting them. That is the responsibility of the higher-level application that combines
+the device libraries. MarlinController's current motion API is synchronous and does not guarantee safe software
+interruption during a move. Provide an independent safety circuit on the machine for emergency stops.
 
-## ライブラリとして利用する
+## Using it as a library
 
 ```cmake
 add_subdirectory(/path/to/ArduinoController arduino-controller-build)
 target_link_libraries(my_app PRIVATE ArduinoController::arduino_controller)
 ```
 
-## 接続条件
+## Connection requirements
 
-- Linux USBシリアル
-- Arduino Uno GPIOファームウェアのボーレート: 115200
-- 低レベル`SerialConnection`の対応ボーレート: 9600、19200、38400、57600、115200、230400
-- 8N1、ハードウェアフロー制御なし
-- 同じコントローラーへの操作は内部で直列化。複数の出力名を別スレッドから操作できます
-- `connect()`/`disconnect()`と出力操作を同時に呼び出す場合は、呼び出し側で直列化してください
-- 通信断、応答異常、未許可出力は例外として通知します
+- Linux USB serial
+- Baud rate of the Arduino Uno GPIO firmware: 115200
+- Baud rates supported by the low-level `SerialConnection`: 9600, 19200, 38400, 57600, 115200, 230400
+- 8N1, no hardware flow control
+- Operations on the same controller are serialized internally. You can operate multiple output names from different threads
+- If you call `connect()`/`disconnect()` at the same time as output operations, serialize them in the caller
+- Lost communication, invalid responses and outputs that are not allowed are reported as exceptions
 
-通信/テスト用の低レベル`SerialConnection`も提供しますが、GPIO出力には`GpioController`を
-使用してください。実機のポート、配線、出力論理、安全状態は装置ごとに確認してください。
+The low-level `SerialConnection` is also provided for communication and testing, but use `GpioController` for GPIO
+output. Check the port, wiring, output logic and safe state of the real hardware for each device.
 
-## ライセンスと免責事項
+## License and disclaimer
 
-[MIT License](LICENSE)で公開しています。コピー、改変、再配布、商用利用は自由です。
+Released under the [MIT License](LICENSE). You are free to copy, modify, redistribute and use it commercially.
 
-本ソフトウェアは現状有姿（AS IS）で提供され、動作・安全性・特定目的への適合性を含め、
-いかなる保証もありません。利用は**すべて利用者自身の責任**で行ってください。
-作者は、本ソフトウェアの利用または利用不能によって生じたいかなる損害（機器の破損、
-けが、火災、データの損失、第三者への損害などを含む）についても責任を負いません。
+This software is provided "AS IS", without warranty of any kind, including any warranty of operation, safety or
+fitness for a particular purpose. **You use it entirely at your own risk.**
+The author is not liable for any damage arising from the use of, or inability to use, this software (including
+equipment damage, injury, fire, data loss and damage to third parties).
 
-モーターやポンプなどの実機を動かす場合は、可動範囲、配線、電源、非常停止を利用者自身で確認し、
-人や物に危害が及ばない環境で、低速・小さな動作から試してください。
+Before running real hardware such as motors or pumps, check the range of motion, wiring, power supply and emergency
+stop yourself. Start with slow, small movements in an environment where no person or property can be harmed.
