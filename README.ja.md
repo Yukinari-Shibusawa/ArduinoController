@@ -4,6 +4,12 @@
 
 [![CI](https://github.com/Yukinari-Shibusawa/ArduinoController/actions/workflows/ci.yml/badge.svg)](https://github.com/Yukinari-Shibusawa/ArduinoController/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C.svg)
 
+## デモ
+
+[![デモ: 3Dプリンター転用自動給水機](https://img.youtube.com/vi/6bAElQh5MVo/hqdefault.jpg)](https://www.youtube.com/watch?v=6bAElQh5MVo)
+
+これらのライブラリで制作した、3Dプリンター転用の自動給水機の試作です（[YouTubeで見る](https://www.youtube.com/watch?v=6bAElQh5MVo)）。
+
 ## 概要
 
 Arduino Unoの設定済みGPIOをUSBシリアル経由で制御する独立したC++17ライブラリです。
