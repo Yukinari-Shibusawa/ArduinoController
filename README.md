@@ -2,6 +2,8 @@
 
 **English** | [日本語](README.ja.md)
 
+[![CI](https://github.com/Yukinari-Shibusawa/ArduinoController/actions/workflows/ci.yml/badge.svg)](https://github.com/Yukinari-Shibusawa/ArduinoController/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C.svg)
+
 ## Overview
 
 A standalone C++17 library that controls configured GPIO pins on an Arduino Uno over USB serial.
@@ -170,6 +172,18 @@ target_link_libraries(my_app PRIVATE ArduinoController::arduino_controller)
 
 The low-level `SerialConnection` is also provided for communication and testing, but use `GpioController` for GPIO
 output. Check the port, wiring, output logic and safe state of the real hardware for each device.
+
+## Related projects
+
+These libraries can be used on their own or together:
+
+| Repository | Role |
+|---|---|
+| **ArduinoController** (this repo) | Arduino Uno GPIO output (digital, PWM, servo) over USB serial |
+| [MarlinController](https://github.com/Yukinari-Shibusawa/MarlinController) | XYZ motion through Marlin firmware G-code |
+| [BeltConveyorController](https://github.com/Yukinari-Shibusawa/BeltConveyorController) | Belt conveyor registration and motion sequences |
+| [EasyMachineLanguage](https://github.com/Yukinari-Shibusawa/EasyMachineLanguage) | Small FOR/IF control language for machine programs |
+| [MachineCoordinator](https://github.com/Yukinari-Shibusawa/MachineCoordinator) | Combines the libraries above into one machine |
 
 ## License and disclaimer
 

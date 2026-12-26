@@ -2,6 +2,8 @@
 
 [English](README.md) | **日本語**
 
+[![CI](https://github.com/Yukinari-Shibusawa/ArduinoController/actions/workflows/ci.yml/badge.svg)](https://github.com/Yukinari-Shibusawa/ArduinoController/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C.svg)
+
 ## 概要
 
 Arduino Unoの設定済みGPIOをUSBシリアル経由で制御する独立したC++17ライブラリです。
@@ -171,6 +173,18 @@ target_link_libraries(my_app PRIVATE ArduinoController::arduino_controller)
 
 通信/テスト用の低レベル`SerialConnection`も提供しますが、GPIO出力には`GpioController`を
 使用してください。実機のポート、配線、出力論理、安全状態は装置ごとに確認してください。
+
+## 関連プロジェクト
+
+以下のライブラリは単独でも、組み合わせても使えます。
+
+| リポジトリ | 役割 |
+|---|---|
+| **ArduinoController** （このリポジトリ） | USBシリアル経由のArduino Uno GPIO出力（デジタル・PWM・サーボ） |
+| [MarlinController](https://github.com/Yukinari-Shibusawa/MarlinController) | MarlinファームウェアのG-codeによるXYZ移動 |
+| [BeltConveyorController](https://github.com/Yukinari-Shibusawa/BeltConveyorController) | ベルトコンベアの登録と動作シーケンス |
+| [EasyMachineLanguage](https://github.com/Yukinari-Shibusawa/EasyMachineLanguage) | 機械プログラム用のFOR/IF制御言語 |
+| [MachineCoordinator](https://github.com/Yukinari-Shibusawa/MachineCoordinator) | 上記ライブラリを組み合わせて1台の機械として動かす |
 
 ## ライセンスと免責事項
 
